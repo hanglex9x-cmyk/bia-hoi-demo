@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bia Hơi KALUNA — Bản Demo | Quản lý mua bán, tồn kho</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;font-family:Inter,Arial,sans-serif}body{margin:0;background:#F0F2F5;color:#1f2937;display:flex;flex-direction:column;min-height:100vh}
+header{background:linear-gradient(90deg,#b45309,#f59e0b);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header b{font-size:20px}.badge{background:#fff3;color:#fff;border:1px solid #fff6;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.main{display:flex;flex:1;min-height:0}nav{background:#292524;color:#fff;width:230px;flex:0 0 230px;padding:12px 10px;overflow-y:auto}
+nav button{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:10px 12px;margin:0 0 6px;background:transparent;color:#fef3c7;cursor:pointer;font-size:14px;font-weight:600}
+nav button.on{background:#f59e0b;color:#fff}nav button:hover{background:#ffffff22}
+.wrap{padding:16px;flex:1;min-width:0;overflow-y:auto}
+.page{display:none}.page.on{display:block}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 5px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.kpi b{font-size:22px;color:#b45309;display:block}.kpi span{color:#6b7280;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left;vertical-align:middle}th{background:#fffbeb;color:#92400e}
+.tblwrap{overflow-x:auto}
+input,select{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:10px;background:#fff}
+.btn{background:#d97706;color:#fff;border:0;padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+.btn.green{background:#059669}.btn.light{background:#f3f4f6;color:#111;border:1px solid #d1d5db}.btn.red{background:#dc2626}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.thumb{width:54px;height:54px;object-fit:cover;border-radius:12px;background:#fef3c7}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pcard{border:1px solid #fde68a;border-radius:14px;padding:8px;text-align:center;background:#fffbeb}
+.pcard img{width:100%;height:90px;object-fit:cover;border-radius:10px}
+.warn{color:#dc2626;font-weight:700}.ok{color:#059669;font-weight:700}.muted{color:#6b7280}.tag{display:inline-block;background:#fef3c7;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;color:#92400e}
+@media(max-width:860px){.main{flex-direction:column}nav{width:auto;flex:0 0 auto;display:flex;overflow-x:auto;padding:8px}nav button{width:auto;flex:0 0 auto;margin:0 6px 0 0;white-space:nowrap}}
+</style></head><body>
+<header><div><b>🍺 Bia Hơi KALUNA — Bản Demo</b><div style="font-size:13px;opacity:.9">Web app mua bán · nhập kho · kiểm kê · tồn kho · hóa đơn · chi phí — dữ liệu mẫu hư cấu</div></div><span class="badge">DEMO · Mở là dùng ngay</span></header>
+<div class="main"><nav id="nav"></nav><div class="wrap" id="wrap"></div></div>
+<script>
+const IMG={
+biahoi:"https://images.unsplash.com/photo-1608270586620-248524c67de9?w=200&q=80&auto=format&fit=crop",
+cocc:"https://images.unsplash.com/photo-1436076863939-06870fe779c2?w=200&q=80&auto=format&fit=crop",
+keg:"https://images.unsplash.com/photo-1571613316887-6f8d5cbf7ef7?w=200&q=80&auto=format&fit=crop",
+chai:"https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=200&q=80&auto=format&fit=crop",
+chai2:"https://images.unsplash.com/photo-1600788886242-5c96aabe3757?w=200&q=80&auto=format&fit=crop",
+lac:"https://images.unsplash.com/photo-1567696911980-2eed69a46042?w=200&q=80&auto=format&fit=crop",
+mon:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&q=80&auto=format&fit=crop",
+khoai:"https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=200&q=80&auto=format&fit=crop",
+xien:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=200&q=80&auto=format&fit=crop",
+sang:"https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=200&q=80&auto=format&fit=crop",
+muc:"https://images.unsplash.com/photo-1544025162-d76694265947?w=200&q=80&auto=format&fit=crop",
+pizza:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&q=80&auto=format&fit=crop",
+kem:"https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=200&q=80&auto=format&fit=crop",
+tra:"https://images.unsplash.com/photo-1551024506-0bccd828d307?w=200&q=80&auto=format&fit=crop",
+banh:"https://images.unsplash.com/photo-1585232004423-244e0e6904e3?w=200&q=80&auto=format&fit=crop"};
+const SEED={
+products:[
+{id:"BH01",name:"Bia hơi KALUNA (keg)",unit:"lít",cost:9000,price:18000,stock:320,min:100,img:"keg",ncc:"NCC Bia KALUNA"},
+{id:"BH02",name:"Bia hơi — cốc 500ml",unit:"cốc",cost:4500,price:9000,stock:480,min:100,img:"biahoi",ncc:"NCC Bia KALUNA"},
+{id:"BC01",name:"Bia Tiger chai 330ml",unit:"chai",cost:14000,price:22000,stock:148,min:48,img:"chai",ncc:"Đại lý Đồ uống Minh Phát (mẫu)"},
+{id:"BC02",name:"Bia Heineken chai 330ml",unit:"chai",cost:15000,price:24000,stock:96,min:48,img:"chai2",ncc:"Đại lý Đồ uống Minh Phát (mẫu)"},
+{id:"BC03",name:"Bia Sài Gòn Lager 330ml",unit:"chai",cost:10000,price:17000,stock:210,min:48,img:"chai",ncc:"Đại lý Đồ uống Minh Phát (mẫu)"},
+{id:"BC04",name:"Bia Hà Nội chai 450ml",unit:"chai",cost:11000,price:18000,stock:0,min:48,img:"chai2",ncc:"Đại lý Đồ uống Minh Phát (mẫu)"},
+{id:"BC05",name:"Bia Trúc Bạch chai 330ml",unit:"chai",cost:12000,price:20000,stock:64,min:24,img:"chai",ncc:"Đại lý Đồ uống Minh Phát (mẫu)"},
+{id:"MN01",name:"Lạc luộc",unit:"đĩa",cost:8000,price:20000,stock:85,min:20,img:"lac",ncc:"Chợ đầu mối An Bình (mẫu)"},
+{id:"MN02",name:"Nem chua",unit:"chiếc",cost:6000,price:12000,stock:120,min:30,img:"mon",ncc:"Cơ sở Nem chua Thanh Lan (mẫu)"},
+{id:"MN03",name:"Đậu rán giòn",unit:"đĩa",cost:15000,price:35000,stock:42,min:15,img:"mon",ncc:"Chợ đầu mối An Bình (mẫu)"},
+{id:"MN04",name:"Mực nướng",unit:"con",cost:85000,price:150000,stock:18,min:8,img:"muc",ncc:"Hải sản tươi sống Biển Xanh (mẫu)"},
+{id:"MN05",name:"Xúc xích nướng",unit:"đĩa",cost:25000,price:55000,stock:33,min:12,img:"xien",ncc:"Thực phẩm Đức Việt (mẫu)"},
+{id:"MN06",name:"Khoai tây chiên",unit:"đĩa",cost:18000,price:40000,stock:27,min:12,img:"khoai",ncc:"Thực phẩm Đức Việt (mẫu)"},
+{id:"MN07",name:"Ngô chiên bơ",unit:"đĩa",cost:12000,price:30000,stock:9,min:15,img:"khoai",ncc:"Chợ đầu mối An Bình (mẫu)"},
+{id:"MN08",name:"Thịt xiên nướng",unit:"xiên",cost:10000,price:20000,stock:56,min:20,img:"xien",ncc:"Thực phẩm Đức Việt (mẫu)"},
+{id:"MN09",name:"Dồi sụn nướng",unit:"đĩa",cost:30000,price:65000,stock:12,min:10,img:"sang",ncc:"Thực phẩm Đức Việt (mẫu)"},
+{id:"PK01",name:"Đá cây",unit:"túi",cost:8000,price:15000,stock:40,min:15,img:"kem",ncc:"Xưởng đá sạch Sông Lam (mẫu)"},
+{id:"PK02",name:"Trà đá",unit:"cốc",cost:1000,price:5000,stock:200,min:50,img:"tra",ncc:"Tự pha tại quán"}],
+customers:[
+{id:"KH01",name:"Anh Tuấn — Bàn 05 (khách quen mẫu)",phone:"0901 000 001",debt:0,type:"Lẻ",pct:0},
+{id:"KH02",name:"Chị Hoa — Đặt tiệc sinh nhật (mẫu)",phone:"0901 000 002",debt:850000,type:"Lẻ",pct:0},
+{id:"KH03",name:"Anh Dũng — Công ty TNHH An Phát (mẫu)",phone:"0901 000 003",debt:1200000,type:"Sỉ",pct:10},
+{id:"KH04",name:"Khách lẻ tại quán",phone:"—",debt:0,type:"Lẻ",pct:0},
+{id:"KH05",name:"Anh Hùng — Quán nhậu lấy sỉ (mẫu)",phone:"0901 000 005",debt:0,type:"Sỉ",pct:15}],
+suppliers:[
+{id:"NCC01",name:"NCC Bia KALUNA",phone:"0902 000 001",debt:5400000},
+{id:"NCC02",name:"Đại lý Đồ uống Minh Phát (mẫu)",phone:"0902 000 002",debt:2360000},
+{id:"NCC03",name:"Chợ đầu mối An Bình (mẫu)",phone:"0902 000 003",debt:0},
+{id:"NCC04",name:"Hải sản tươi sống Biển Xanh (mẫu)",phone:"0902 000 004",debt:1020000}],
+orders:[
+{id:"DH001",date:"2026-12-05",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH02",qty:20},{pid:"MN01",qty:4},{pid:"MN08",qty:10}],paid:460000},
+{id:"DH002",date:"2026-12-05",customer:"KH01",ctype:"Lẻ",pct:0,lines:[{pid:"BH02",qty:12},{pid:"BC01",qty:6},{pid:"MN03",qty:2}],paid:310000},
+{id:"DH003",date:"2026-12-04",customer:"KH02",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:30},{pid:"MN04",qty:4},{pid:"MN05",qty:6},{pid:"PK01",qty:3}],paid:665000},
+{id:"DH004",date:"2026-12-03",customer:"KH03",ctype:"Sỉ",pct:10,lines:[{pid:"BC02",qty:24},{pid:"BC03",qty:24},{pid:"MN09",qty:5},{pid:"MN06",qty:5}],paid:509000},
+{id:"DH005",date:"2026-12-02",customer:"KH02",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:50},{pid:"MN04",qty:6},{pid:"MN09",qty:6},{pid:"PK01",qty:5}],paid:2215000},
+{id:"DH006",date:"2026-12-01",customer:"KH03",ctype:"Sỉ",pct:10,lines:[{pid:"BH01",qty:80},{pid:"BC02",qty:24},{pid:"MN05",qty:10},{pid:"MN06",qty:8}],paid:2500000},
+{id:"DH007",date:"2026-11-30",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH02",qty:60},{pid:"MN01",qty:10},{pid:"MN08",qty:20}],paid:1140000},
+{id:"DH008",date:"2026-11-29",customer:"KH01",ctype:"Lẻ",pct:0,lines:[{pid:"BH02",qty:40},{pid:"BC01",qty:12},{pid:"MN03",qty:4},{pid:"MN02",qty:20}],paid:1004000},
+{id:"DH009",date:"2026-11-28",customer:"KH03",ctype:"Sỉ",pct:10,lines:[{pid:"BH01",qty:100},{pid:"MN04",qty:8},{pid:"MN09",qty:8},{pid:"PK01",qty:6}],paid:3000000},
+{id:"DH010",date:"2026-11-27",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH02",qty:80},{pid:"MN07",qty:8},{pid:"MN06",qty:8}],paid:1280000},
+{id:"DH011",date:"2026-11-26",customer:"KH02",ctype:"Lẻ",pct:0,lines:[{pid:"BC03",qty:48},{pid:"BC01",qty:24},{pid:"MN05",qty:8},{pid:"MN08",qty:15}],paid:2084000},
+{id:"DH012",date:"2026-11-25",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH02",qty:50},{pid:"MN01",qty:8},{pid:"MN03",qty:5}],paid:785000},
+{id:"DH013",date:"2026-11-05",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:70},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:1660000},
+{id:"DH014",date:"2026-11-06",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:80},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:1840000},
+{id:"DH015",date:"2026-11-07",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:90},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2020000},
+{id:"DH016",date:"2026-11-08",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:100},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2200000},
+{id:"DH017",date:"2026-11-09",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:110},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2380000},
+{id:"DH018",date:"2026-11-10",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:70},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:1660000},
+{id:"DH019",date:"2026-11-11",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:80},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:1840000},
+{id:"DH020",date:"2026-11-12",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:90},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2020000},
+{id:"DH021",date:"2026-11-13",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:100},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2200000},
+{id:"DH022",date:"2026-11-14",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:110},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2380000},
+{id:"DH023",date:"2026-11-15",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:70},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:1660000},
+{id:"DH024",date:"2026-11-16",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:80},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:1840000},
+{id:"DH025",date:"2026-11-17",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:90},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2020000},
+{id:"DH026",date:"2026-11-18",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:100},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2200000},
+{id:"DH027",date:"2026-11-19",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:110},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2380000},
+{id:"DH028",date:"2026-11-20",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:70},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:1660000},
+{id:"DH029",date:"2026-11-21",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:80},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:1840000},
+{id:"DH030",date:"2026-11-22",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:90},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2020000},
+{id:"DH031",date:"2026-11-23",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:100},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2200000},
+{id:"DH032",date:"2026-11-24",customer:"KH04",ctype:"Lẻ",pct:0,lines:[{pid:"BH01",qty:110},{pid:"MN01",qty:8},{pid:"MN08",qty:12}],paid:2380000},
+{id:"DH033",date:"2026-12-04",customer:"KH05",ctype:"Sỉ",pct:15,lines:[{pid:"BH01",qty:100},{pid:"BC01",qty:24},{pid:"MN05",qty:6}],paid:2000000},
+{id:"DH034",date:"2026-12-03",customer:"KH05",ctype:"Sỉ",pct:15,lines:[{pid:"BH02",qty:100},{pid:"MN01",qty:10},{pid:"MN08",qty:20}],paid:1275000}],
+imports:[
+{id:"PN001",date:"2026-12-04",ncc:"NCC01",lines:[{pid:"BH01",qty:200,cost:9000}],paid:1200000},
+{id:"PN002",date:"2026-12-03",ncc:"NCC02",lines:[{pid:"BC01",qty:72,cost:14000},{pid:"BC02",qty:48,cost:15000}],paid:1000000},
+{id:"PN003",date:"2026-12-02",ncc:"NCC04",lines:[{pid:"MN04",qty:12,cost:85000}],paid:0}],
+stocktakes:[
+{id:"KK001",date:"2026-12-01",lines:[{pid:"BH01",book:340,real:320},{pid:"BC01",book:152,real:148},{pid:"MN07",book:11,real:9}]}],
+expenses:[
+{id:"TC01",date:"2026-12-05",type:"Thu",cat:"Thu bán hàng (tiền mặt)",note:"Ca trưa 05/12",amount:870000},
+{id:"TC02",date:"2026-12-01",type:"Chi",cat:"Tiền mặt bằng tháng 12",note:"Quán mẫu — hư cấu",amount:8000000},
+{id:"TC03",date:"2026-12-02",type:"Chi",cat:"Tiền điện",note:"Tháng 11",amount:1800000},
+{id:"TC04",date:"2026-12-02",type:"Chi",cat:"Tiền nước",note:"Tháng 11",amount:650000},
+{id:"TC05",date:"2026-12-03",type:"Chi",cat:"Lương nhân viên",note:"Ứng lương tuần 1",amount:6000000},
+{id:"TC06",date:"2026-12-04",type:"Chi",cat:"Gas",note:"2 bình gas bếp",amount:900000},
+{id:"TC07",date:"2026-12-04",type:"Chi",cat:"Đá + cốc + khăn lạnh",note:"Vật tư tiêu hao",amount:450000}]};
+let DB=load();
+function load(){try{let d=JSON.parse(localStorage.getItem("kaluna_biahoi_v2"));if(d&&d.products)return d}catch(e){}return JSON.parse(JSON.stringify(SEED))}
+function save(){localStorage.setItem("kaluna_biahoi_v2",JSON.stringify(DB))}
+function fmt(n){return Math.round(n).toLocaleString("vi-VN")+"đ"}
+function prod(id){return DB.products.find(p=>p.id===id)}
+function cust(id){let c=DB.customers.find(x=>x.id===id);return c?c.name:id}
+function custObj(id){return DB.customers.find(x=>x.id===id)||{type:"Lẻ",pct:0}}
+function custPct(id){let c=custObj(id);return +c.pct||0}
+function custType(id){return custObj(id).type||"Lẻ"}
+const SI_DEFAULT_PCT=10;
+function priceSi(p){return Math.round(p.price*(1-SI_DEFAULT_PCT/100))}
+function orderPct(o){return (o.pct!==undefined&&o.pct!==null)?+o.pct:custPct(o.customer)}
+function orderType(o){return o.ctype||custType(o.customer)}
+function orderGross(o){return o.lines.reduce((s,l)=>s+l.qty*prod(l.pid).price,0)}
+function orderDisc(o){return Math.round(orderGross(o)*orderPct(o)/100)}
+function orderTotal(o){return orderGross(o)-orderDisc(o)}
+function orderCost(o){return o.lines.reduce((s,l)=>s+l.qty*prod(l.pid).cost,0)}
+function stockValue(){return DB.products.reduce((s,p)=>s+p.stock*p.cost,0)}
+function imgTag(p,cls){return '<img class="'+(cls||"thumb")+'" src="'+IMG[p.img]+'" alt="'+p.name+'" loading="lazy" onerror="this.style.display=\'none\'">'}
+const PAGES=[["dashboard","🏠 Tổng quan"],["taodon","🧾 Bán hàng / Tạo đơn"],["donhang","📦 Đơn hàng"],["baogia","💲 Báo giá"],["hoadon","🧾 Hóa đơn"],["nhapkho","📥 Nhập kho"],["tonkho","🏷️ Tồn kho"],["kiemke","🔎 Kiểm kê"],["thuchi","💵 Thu chi / Chi phí"],["congno","💰 Công nợ"],["danhmuc","🍺 Danh mục SP"],["khach","👥 Khách hàng"],["ncc","🚚 Nhà cung cấp"]];
+let cur="dashboard", cart=[], coCust="KH04", qCust="KH03";
+function nav(){document.getElementById("nav").innerHTML=PAGES.map(p=>'<button class="'+(cur===p[0]?"on":"")+'" onclick="go(\''+p[0]+'\')">'+p[1]+"</button>").join("")}
+function go(p){cur=p;render()}
+function render(){nav();let w=document.getElementById("wrap");let f={dashboard:vDash,taodon:vCreate,donhang:vOrders,baogia:vQuote,hoadon:vInvoices,nhapkho:vImports,tonkho:vStock,kiemke:vStocktake,thuchi:vExpenses,congno:vDebt,danhmuc:vProducts,khach:vCustomers,ncc:vSuppliers};w.innerHTML='<div class="page on">'+f[cur]()+'</div>'}
+function vDash(){
+ let rev=DB.orders.reduce((s,o)=>s+orderTotal(o),0), cost=DB.orders.reduce((s,o)=>s+orderCost(o),0);
+ let latest=DB.orders.map(o=>o.date).sort().slice(-1)[0];
+ let revDay=DB.orders.filter(o=>o.date===latest).reduce((s,o)=>s+orderTotal(o),0);
+ let chi=DB.expenses.filter(e=>e.type==="Chi").reduce((s,e)=>s+e.amount,0);
+ let profit=rev-cost-chi; let low=DB.products.filter(p=>p.stock>0&&p.stock<=p.min).length, out=DB.products.filter(p=>p.stock===0).length;
+ return '<div class="grid">'+
+ '<div class="card kpi"><span>Doanh thu kỳ mẫu ('+DB.orders.length+' đơn)</span><b>'+fmt(rev)+'</b></div>'+
+ '<div class="card kpi"><span>Doanh thu ngày gần nhất ('+latest+')</span><b>'+fmt(revDay)+'</b></div>'+
+ '<div class="card kpi"><span>Giá trị tồn kho (theo giá vốn)</span><b>'+fmt(stockValue())+'</b></div>'+
+ '<div class="card kpi"><span>Tổng chi phí tháng</span><b>'+fmt(chi)+'</b></div>'+
+ '<div class="card kpi"><span>Lãi ước tính (DT − giá vốn − chi phí)</span><b>'+fmt(profit)+'</b></div>'+
+ '<div class="card kpi"><span>Cảnh báo tồn kho</span><b>'+low+' sắp hết · '+out+' hết hàng</b></div></div>'+
+ '<div class="card"><b>Khách Sỉ / Lẻ + % chiết khấu:</b> <span class="muted">Mỗi khách có Loại (Lẻ/Sỉ) và % chiết khấu riêng ở mục Khách hàng (mặc định Lẻ = 0%, Sỉ = 10%, sửa được từng khách — mẫu có khách sỉ 10% và 15%). Tạo đơn / Báo giá / Hóa đơn tự áp % của khách đã chọn: Tổng phải thu = Tổng trước CK − Tiền CK. Giá sỉ ở Danh mục/Tồn kho = Giá lẻ × (1 − 10% sỉ mặc định); đơn của khách sỉ cụ thể tính theo % riêng của khách đó.</span></div>'+
+ '<div class="card"><h3>🍺 Sản phẩm bán chạy / tồn kho nổi bật</h3><div class="pgrid">'+DB.products.slice(0,6).map(p=>'<div class="pcard">'+imgTag(p,"")+'<div><b>'+p.name+'</b><br>'+fmt(p.price)+' lẻ · '+fmt(priceSi(p))+' sỉ /'+p.unit+' · Tồn: '+p.stock+'</div></div>').join("")+'</div></div>'+
+ '<div class="card"><button class="btn light" onclick="if(confirm(\'Đặt lại dữ liệu mẫu?\')){localStorage.removeItem(\'kaluna_biahoi_v2\');location.reload()}">↺ Đặt lại dữ liệu mẫu</button> <span class="muted">Bản chính thức sẽ nối Google Sheet riêng của quán — demo này lưu trên máy.</span></div>'}
+function vCreate(){
+ return '<div class="card"><h3>Tạo đơn bán hàng</h3><div class="row"><div><label>Khách hàng</label><select id="co_cust" onchange="coCust=this.value;render()">'+DB.customers.map(c=>'<option value="'+c.id+'"'+(coCust===c.id?" selected":"")+'>'+c.name+' — '+(c.type||"Lẻ")+' · CK '+(+c.pct||0)+'%</option>').join("")+'</select><p class="muted">Loại khách: <b>'+custType(coCust)+'</b> · % chiết khấu áp tự động: <b>'+custPct(coCust)+'%</b></p></div><div><label>Đã thu (đ)</label><input id="co_paid" type="number" value="0"></div></div>'+
+ '<h4>Chọn món — bấm để thêm vào đơn</h4><div class="pgrid">'+DB.products.map(p=>'<div class="pcard">'+imgTag(p,"")+'<div><b>'+p.name+'</b><br>'+fmt(p.price)+' lẻ · '+fmt(priceSi(p))+' sỉ /'+p.unit+' · Tồn '+p.stock+'<br><button class="btn" onclick="addCart(\''+p.id+'\')">+ Thêm</button></div></div>').join("")+'</div>'+
+ '<h4>Giỏ đơn</h4><div id="cartbox">'+cartHtml()+'</div><button class="btn green" onclick="saveOrder()">💾 Lưu đơn + xuất hóa đơn + trừ tồn</button></div>'}
+function cartHtml(){if(!cart.length)return '<p class="muted">Chưa có món nào.</p>';let g=cart.reduce((s,l)=>s+l.qty*prod(l.pid).price,0),pct=custPct(coCust),disc=Math.round(g*pct/100),t=g-disc;return '<div class="tblwrap"><table><tr><th>Ảnh</th><th>Món</th><th>SL</th><th>Đơn giá (giá lẻ)</th><th>Thành tiền</th><th></th></tr>'+cart.map((l,i)=>{let p=prod(l.pid);return '<tr><td>'+imgTag(p)+'</td><td>'+p.name+'</td><td><input type="number" style="width:80px" value="'+l.qty+'" onchange="cart['+i+'].qty=+this.value;render()"></td><td>'+fmt(p.price)+'</td><td>'+fmt(l.qty*p.price)+'</td><td><button class="btn red" onclick="cart.splice('+i+',1);render()">Xóa</button></td></tr>'}).join("")+'</table></div><p>Loại khách: <b>'+custType(coCust)+'</b> · % chiết khấu: <b>'+pct+'%</b><br>Tổng trước CK: '+fmt(g)+' · Tiền CK: −'+fmt(disc)+'<br><b>Tổng phải thu: '+fmt(t)+'</b></p>'}
+function addCart(id){let l=cart.find(x=>x.pid===id);if(l)l.qty++;else cart.push({pid:id,qty:1});render()}
+function saveOrder(){if(!cart.length)return alert("Chưa có món");let paid=+document.getElementById("co_paid").value||0;let o={id:"DH"+String(DB.orders.length+1).padStart(3,"0"),date:new Date().toISOString().slice(0,10),customer:coCust,ctype:custType(coCust),pct:custPct(coCust),lines:JSON.parse(JSON.stringify(cart)),paid:paid};cart.forEach(l=>{prod(l.pid).stock=Math.max(0,prod(l.pid).stock-l.qty)});DB.orders.push(o);cart=[];save();alert("Đã lưu đơn "+o.id+" — xem ở mục Hóa đơn");go("hoadon")}
+function vOrders(){return '<div class="card"><h3>Đơn hàng</h3><div class="tblwrap"><table><tr><th>Số đơn</th><th>Ngày</th><th>Khách</th><th>Loại · % CK</th><th>Chi tiết</th><th>Tổng trước CK</th><th>Tiền CK</th><th>Tổng phải thu</th><th>Đã thu</th><th>Còn nợ</th></tr>'+DB.orders.map(o=>{let t=orderTotal(o),g=orderGross(o),d=orderDisc(o);return '<tr><td>'+o.id+'</td><td>'+o.date+'</td><td>'+cust(o.customer)+'</td><td>'+orderType(o)+' · '+orderPct(o)+'%</td><td>'+o.lines.map(l=>prod(l.pid).name+" ×"+l.qty).join(", ")+'</td><td>'+fmt(g)+'</td><td>'+fmt(d)+'</td><td>'+fmt(t)+'</td><td>'+fmt(o.paid)+'</td><td>'+fmt(t-o.paid)+'</td></tr>'}).join("")+'</table></div></div>'}
+function quoteText(){let pct=custPct(qCust),tp=custType(qCust);return "BÁO GIÁ — Bia Hơi KALUNA (Bản Demo)\nKhách: "+cust(qCust)+"\nLoại khách: "+tp+" · % chiết khấu: "+pct+"%\n"+DB.products.map(p=>"- "+p.name+": giá lẻ "+fmt(p.price)+"/"+p.unit+" · giá sỉ mặc định "+fmt(priceSi(p))+" · giá sau CK "+pct+"%: "+fmt(Math.round(p.price*(1-pct/100)))).join("\n")+"\nTổng trước CK tính theo giá lẻ; Tiền CK = Tổng trước CK × "+pct+"%; Tổng phải thu = Tổng trước CK − Tiền CK.\nGiá mẫu để tham khảo, quán chốt giá thật khi làm bản chính thức."}
+function vQuote(){return '<div class="card"><h3>Báo giá</h3><div class="row"><div><label>Khách nhận báo giá</label><select onchange="qCust=this.value;render()">'+DB.customers.map(c=>'<option value="'+c.id+'"'+(qCust===c.id?" selected":"")+'>'+c.name+' — '+(c.type||"Lẻ")+' · CK '+(+c.pct||0)+'%</option>').join("")+'</select></div></div><p class="muted">Loại khách: <b>'+custType(qCust)+'</b> · % chiết khấu: <b>'+custPct(qCust)+'%</b> — báo giá copy bên dưới đã gồm 2 dòng này.</p><div class="tblwrap"><table><tr><th>Ảnh</th><th>Sản phẩm</th><th>Đơn vị</th><th>Giá lẻ</th><th>Giá sỉ (mặc định −'+SI_DEFAULT_PCT+'%)</th></tr>'+DB.products.map(p=>'<tr><td>'+imgTag(p)+'</td><td>'+p.name+'</td><td>'+p.unit+'</td><td>'+fmt(p.price)+'</td><td>'+fmt(priceSi(p))+'</td></tr>').join("")+'</table></div><br><button class="btn green" onclick="navigator.clipboard.writeText(document.getElementById(\'qtext\').value);alert(\'Đã copy báo giá để gửi Zalo\')">📋 Copy gửi Zalo</button><textarea id="qtext" style="width:100%;height:160px;margin-top:10px">'+quoteText()+'</textarea></div>'}
+function invText(o){let t=orderTotal(o),g=orderGross(o),d=orderDisc(o);return "HÓA ĐƠN "+o.id+" — Bia Hơi KALUNA (Demo)\nNgày: "+o.date+"\nKhách: "+cust(o.customer)+"\nLoại khách: "+orderType(o)+" · % chiết khấu: "+orderPct(o)+"%\n"+o.lines.map(l=>"- "+prod(l.pid).name+" ×"+l.qty+" = "+fmt(l.qty*prod(l.pid).price)).join("\n")+"\nTổng trước CK: "+fmt(g)+" · Tiền CK: "+fmt(d)+"\nTổng phải thu: "+fmt(t)+" · Đã thu: "+fmt(o.paid)+" · Còn nợ: "+fmt(t-o.paid)}
+function vInvoices(){return '<div class="card"><h3>Hóa đơn</h3><div class="tblwrap"><table><tr><th>Số HĐ</th><th>Ngày</th><th>Từ đơn</th><th>Khách</th><th>Loại · % CK</th><th>Tổng trước CK</th><th>Tiền CK</th><th>Tổng phải thu</th><th>Đã thu</th><th>Còn nợ</th><th></th></tr>'+DB.orders.map(o=>{let t=orderTotal(o),g=orderGross(o),d=orderDisc(o);return '<tr><td>HD-'+o.id+'</td><td>'+o.date+'</td><td>'+o.id+'</td><td>'+cust(o.customer)+'</td><td>'+orderType(o)+' · '+orderPct(o)+'%</td><td>'+fmt(g)+'</td><td>'+fmt(d)+'</td><td>'+fmt(t)+'</td><td>'+fmt(o.paid)+'</td><td>'+fmt(t-o.paid)+'</td><td><button class="btn green" onclick="navigator.clipboard.writeText(invText(DB.orders.find(x=>x.id===\''+o.id+'\')));alert(\'Đã copy hóa đơn để gửi Zalo\')">Gửi Zalo</button></td></tr>'}).join("")+'</table></div><p class="muted">Nút Gửi Zalo = copy nội dung hóa đơn dạng text để dán vào Zalo.</p></div>'}
+function vImports(){
+ let rows=DB.imports.map(im=>{let t=im.lines.reduce((s,l)=>s+l.qty*l.cost,0);return '<tr><td>'+im.id+'</td><td>'+im.date+'</td><td>'+(DB.suppliers.find(s=>s.id===im.ncc)||{}).name+'</td><td>'+im.lines.map(l=>prod(l.pid).name+" ×"+l.qty).join(", ")+'</td><td>'+fmt(t)+'</td><td>'+fmt(im.paid)+'</td><td>'+fmt(t-im.paid)+'</td></tr>'}).join("");
+ return '<div class="card"><h3>Phiếu nhập kho</h3><div class="tblwrap"><table><tr><th>Số phiếu</th><th>Ngày</th><th>Nhà cung cấp</th><th>Chi tiết</th><th>Tổng nhập</th><th>Đã trả</th><th>Còn nợ NCC</th></tr>'+rows+'</table></div></div>'+
+ '<div class="card"><h3>+ Nhập kho mới</h3><div class="row"><div><label>Sản phẩm</label><select id="im_pid">'+DB.products.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join("")+'</select></div><div><label>Số lượng</label><input id="im_qty" type="number" value="10"></div><div><label>Đã trả (đ)</label><input id="im_paid" type="number" value="0"></div></div><br><button class="btn" onclick="saveImport()">💾 Lưu phiếu nhập + cộng tồn</button></div>'}
+function saveImport(){let pid=document.getElementById("im_pid").value,qty=+document.getElementById("im_qty").value||0,paid=+document.getElementById("im_paid").value||0;let p=prod(pid);DB.imports.push({id:"PN"+String(DB.imports.length+1).padStart(3,"0"),date:new Date().toISOString().slice(0,10),ncc:"NCC01",lines:[{pid:pid,qty:qty,cost:p.cost}],paid:paid});p.stock+=qty;save();alert("Đã nhập kho + cộng tồn");render()}
+function stockRow(p){let st=p.stock===0?'<span class="warn">Hết hàng</span>':(p.stock<=p.min?'<span class="warn">Sắp hết</span>':'<span class="ok">Còn hàng</span>');return '<tr><td>'+imgTag(p)+'</td><td><b>'+p.name+'</b><br><span class="muted">'+p.id+' · '+p.ncc+'</span></td><td>'+p.unit+'</td><td>'+fmt(p.cost)+'</td><td>'+fmt(p.price)+'</td><td>'+fmt(priceSi(p))+'</td><td>'+p.stock+'</td><td>'+fmt(p.stock*p.cost)+'</td><td>'+st+'</td></tr>'}
+function vStock(){return '<div class="card"><h3>Tồn kho — tổng giá trị tồn (giá vốn): '+fmt(stockValue())+'</h3><p class="muted">Giá sỉ hiển thị = Giá lẻ × (1 − 10% sỉ mặc định). Khách sỉ có % riêng (10%/15% ở mục Khách hàng) thì đơn/hóa đơn tính theo % của khách đó.</p><div class="tblwrap"><table><tr><th>Ảnh</th><th>Sản phẩm</th><th>ĐVT</th><th>Giá vốn</th><th>Giá lẻ</th><th>Giá sỉ (mặc định −10%)</th><th>Tồn</th><th>Giá trị tồn</th><th>Trạng thái</th></tr>'+DB.products.map(stockRow).join("")+'</table></div></div>'}
+function vStocktake(){
+ let rows=DB.stocktakes.map(k=>k.lines.map(l=>{let p=prod(l.pid),d=l.real-l.book;return '<tr><td>'+k.id+'</td><td>'+k.date+'</td><td>'+imgTag(p)+'</td><td>'+p.name+'</td><td>'+l.book+'</td><td>'+l.real+'</td><td class="'+(d===0?"ok":"warn")+'">'+(d>0?"+":"")+d+' ('+fmt(d*p.cost)+')</td></tr>'}).join("")).join("");
+ return '<div class="card"><h3>Phiếu kiểm kê</h3><div class="tblwrap"><table><tr><th>Số phiếu</th><th>Ngày</th><th>Ảnh</th><th>Sản phẩm</th><th>Tồn sổ</th><th>Tồn thực đếm</th><th>Chênh lệch</th></tr>'+rows+'</table></div></div>'+
+ '<div class="card"><h3>+ Kiểm kê 1 mặt hàng</h3><div class="row"><div><label>Sản phẩm</label><select id="kk_pid">'+DB.products.map(p=>'<option value="'+p.id+'">'+p.name+' (tồn sổ: '+p.stock+')</option>').join("")+'</select></div><div><label>Tồn thực đếm</label><input id="kk_real" type="number" value="0"></div></div><br><button class="btn" onclick="saveKK()">💾 Lưu kiểm kê + cập nhật tồn</button></div>'}
+function saveKK(){let pid=document.getElementById("kk_pid").value,real=+document.getElementById("kk_real").value||0,p=prod(pid);DB.stocktakes.push({id:"KK"+String(DB.stocktakes.length+1).padStart(3,"0"),date:new Date().toISOString().slice(0,10),lines:[{pid:pid,book:p.stock,real:real}]});p.stock=real;save();alert("Đã lưu kiểm kê, tồn đã cập nhật theo số đếm thật");render()}
+function vExpenses(){let chi=DB.expenses.filter(e=>e.type==="Chi").reduce((s,e)=>s+e.amount,0),thu=DB.expenses.filter(e=>e.type==="Thu").reduce((s,e)=>s+e.amount,0);return '<div class="card"><h3>Thu chi / Chi phí — Thu: '+fmt(thu)+' · Chi: '+fmt(chi)+'</h3><div class="tblwrap"><table><tr><th>Ngày</th><th>Loại</th><th>Hạng mục</th><th>Ghi chú</th><th>Số tiền</th></tr>'+DB.expenses.map(e=>'<tr><td>'+e.date+'</td><td><span class="tag">'+e.type+'</span></td><td>'+e.cat+'</td><td>'+e.note+'</td><td>'+fmt(e.amount)+'</td></tr>').join("")+'</table></div></div><div class="card"><h3>+ Thêm phiếu thu / chi phí</h3><div class="row"><div><label>Loại</label><select id="tc_type"><option>Chi</option><option>Thu</option></select></div><div><label>Hạng mục</label><select id="tc_cat"><option>Tiền điện</option><option>Tiền nước</option><option>Tiền mặt bằng</option><option>Lương nhân viên</option><option>Gas</option><option>Đá + cốc + khăn lạnh</option><option>Thu bán hàng (tiền mặt)</option><option>Khác</option></select></div><div><label>Số tiền (đ)</label><input id="tc_amt" type="number" value="100000"></div><div><label>Ghi chú</label><input id="tc_note" value=""></div></div><br><button class="btn" onclick="saveTC()">💾 Lưu phiếu</button></div>'}
+function saveTC(){DB.expenses.push({id:"TC"+Date.now(),date:new Date().toISOString().slice(0,10),type:document.getElementById("tc_type").value,cat:document.getElementById("tc_cat").value,note:document.getElementById("tc_note").value,amount:+document.getElementById("tc_amt").value||0});save();render()}
+function vDebt(){let kh=DB.orders.map(o=>({n:cust(o.customer),v:orderTotal(o)-o.paid})).filter(x=>x.v>0);return '<div class="card"><h3>Công nợ khách hàng (từ hóa đơn chưa thu đủ)</h3><div class="tblwrap"><table><tr><th>Khách</th><th>Còn nợ</th></tr>'+kh.map(x=>'<tr><td>'+x.n+'</td><td>'+fmt(x.v)+'</td></tr>').join("")+'</table></div></div><div class="card"><h3>Công nợ nhà cung cấp</h3><div class="tblwrap"><table><tr><th>NCC</th><th>SĐT</th><th>Còn nợ (sổ mẫu)</th></tr>'+DB.suppliers.map(s=>'<tr><td>'+s.name+'</td><td>'+s.phone+'</td><td>'+fmt(s.debt)+'</td></tr>').join("")+'</table></div></div>'}
+function vProducts(){return '<div class="card"><p class="muted">Giá sỉ hiển thị = Giá lẻ × (1 − 10% sỉ mặc định). Khách sỉ cụ thể có % riêng lưu ở Khách hàng thì đơn tính theo % đó.</p><h3>Danh mục sản phẩm ('+DB.products.length+' món — tất cả đều có ảnh)</h3><div class="pgrid">'+DB.products.map(p=>'<div class="pcard">'+imgTag(p,"")+'<div><b>'+p.name+'</b><br>Vốn '+fmt(p.cost)+' · Lẻ '+fmt(p.price)+' · Sỉ '+fmt(priceSi(p))+'<br>Tồn: '+p.stock+' '+p.unit+'</div></div>').join("")+'</div></div><div class="card"><h3>+ Thêm sản phẩm</h3><div class="row"><div><label>Tên SP</label><input id="np_name"></div><div><label>ĐVT</label><input id="np_unit" value="đĩa"></div><div><label>Giá vốn</label><input id="np_cost" type="number" value="10000"></div><div><label>Giá bán</label><input id="np_price" type="number" value="25000"></div><div><label>Tồn đầu</label><input id="np_stock" type="number" value="10"></div></div><br><button class="btn" onclick="saveProd()">💾 Thêm sản phẩm</button></div>'}
+function saveProd(){let n=document.getElementById("np_name").value.trim();if(!n)return alert("Nhập tên SP");DB.products.push({id:"SP"+Date.now(),name:n,unit:document.getElementById("np_unit").value,cost:+document.getElementById("np_cost").value||0,price:+document.getElementById("np_price").value||0,stock:+document.getElementById("np_stock").value||0,min:10,img:"mon",ncc:"Tự nhập tại quán"});save();render()}
+function vCustomers(){return '<div class="card"><h3>Khách hàng — Sỉ / Lẻ + % chiết khấu</h3><p class="muted">Mặc định: Lẻ = 0%, Sỉ = 10%. Sửa Loại hoặc % ngay trên từng dòng — đơn/báo giá/hóa đơn mới sẽ áp % vừa sửa. Đổi sang Sỉ mà % đang 0 thì tự đặt 10%.</p><div class="tblwrap"><table><tr><th>Mã</th><th>Tên</th><th>SĐT</th><th>Loại khách</th><th>% chiết khấu</th><th>Công nợ sổ mẫu</th></tr>'+DB.customers.map((c,i)=>'<tr><td>'+c.id+'</td><td>'+c.name+'</td><td>'+c.phone+'</td><td><select onchange="setCustType('+i+',this.value)"><option'+(c.type==="Lẻ"?" selected":"")+'>Lẻ</option><option'+(c.type==="Sỉ"?" selected":"")+'>Sỉ</option></select></td><td><input type="number" min="0" max="100" style="width:80px" value="'+(+c.pct||0)+'" onchange="DB.customers['+i+'].pct=+this.value||0;save();render()"> %</td><td>'+fmt(c.debt)+'</td></tr>').join("")+'</table></div></div><div class="card"><h3>+ Thêm khách hàng</h3><div class="row"><div><label>Tên khách</label><input id="nc_name"></div><div><label>SĐT</label><input id="nc_phone" value="0901 000 0"></div><div><label>Loại khách</label><select id="nc_type" onchange="document.getElementById(\'nc_pct\').value=this.value===\'Sỉ\'?10:0"><option>Lẻ</option><option>Sỉ</option></select></div><div><label>% chiết khấu</label><input id="nc_pct" type="number" value="0"></div></div><br><button class="btn" onclick="saveCust()">💾 Thêm khách</button></div>'}
+function setCustType(i,v){DB.customers[i].type=v;if(v==="Sỉ"&&!(+DB.customers[i].pct>0))DB.customers[i].pct=10;if(v==="Lẻ")DB.customers[i].pct=0;save();render()}
+function saveCust(){let n=document.getElementById("nc_name").value.trim();if(!n)return alert("Nhập tên khách");DB.customers.push({id:"KH"+String(DB.customers.length+1).padStart(2,"0"),name:n,phone:document.getElementById("nc_phone").value,debt:0,type:document.getElementById("nc_type").value,pct:+document.getElementById("nc_pct").value||0});save();render()}
+function vSuppliers(){return '<div class="card"><h3>Nhà cung cấp</h3><div class="tblwrap"><table><tr><th>Mã</th><th>Tên</th><th>SĐT</th><th>Công nợ sổ mẫu</th></tr>'+DB.suppliers.map(s=>'<tr><td>'+s.id+'</td><td>'+s.name+'</td><td>'+s.phone+'</td><td>'+fmt(s.debt)+'</td></tr>').join("")+'</table></div></div>'}
+render();
+</script></body></html>
